@@ -14,10 +14,16 @@
   var BACKGROUNDS = YolkStages.build();
 
   // ONE stage, best-of-three rounds. Everything in the game uses this single arena card.
+  var AI_NORMAL = { think: .27, blockChance: .20, kickRate: .28, jumpRate: .07, specialUse: .35, comboRate: .30, retreat: .08, aggression: .50 };
+  var AI_HARD = { think: .17, blockChance: .40, kickRate: .40, jumpRate: .16, specialUse: .68, comboRate: .66, retreat: .10, aggression: .74 };
+  var DIFFICULTIES = {
+    normal: { label: '普通', tag: 'NORMAL', ai: AI_NORMAL },
+    hard: { label: '困难', tag: 'HARD', ai: AI_HARD }
+  };
   var STAGE = {
     bg: 'dawn', no: 'STAGE 1', name: '晨光擂台', blurb: '一关三局，先拿两局！', music: 'dawn',
     opponent: { name: '奶鼠', sprite: 'foe', tagline: '蹦蹦跳跳的劲敌' },
-    ai: { think: .17, blockChance: .40, kickRate: .40, jumpRate: .16, specialUse: .68, comboRate: .66, retreat: .10, aggression: .74 }
+    ai: AI_HARD
   };
   var STAGE_LIST = [STAGE];
   var HERO_DEF = { name: '奶蛙', sprite: 'hero' };
@@ -59,7 +65,7 @@
 
   var sprites = {};
   var game = {
-    state: 'title', mode: 'single', stageIndex: 0, time: 0, titleTime: 0,
+    state: 'title', mode: 'single', stageIndex: 0, time: 0, titleTime: 0, difficulty: 'normal',
     run: null, match: null, lastResult: null,
     camera: 0, hitstop: 0, shake: 0, flash: 0, particles: [], projectiles: [], projSeq: 0,
     lastNoEnergyToast: -10, helpOpen: false, aiFrozen: false, pauseAtPose: ''
@@ -144,6 +150,17 @@
     game.titleTime = 0; audio.setTrack(null); media.setBgm(true); updateModeUi();
   }
 
+  function setDifficulty(key, silent) {
+    if (!DIFFICULTIES[key]) key = 'normal';
+    game.difficulty = key;
+    var btns = document.querySelectorAll('.diff-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-difficulty') === key;
+      btns[i].classList.toggle('is-active', on); btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (!silent) { primeAudio(); audio.sfx('ui'); }
+  }
+
   function startSingleRun() {
     primeAudio();
     game.mode = 'single';
@@ -167,8 +184,9 @@
 
   function startStage(index) {
     primeAudio(); enterLandscapeOnMobile();
+    var diff = DIFFICULTIES[game.difficulty] || DIFFICULTIES.normal;
     index = 0; game.stageIndex = 0; game.mode = 'single';
-    var cfg = STAGE;
+    var cfg = Object.assign({}, STAGE, { ai: diff.ai });
     var p1 = makeFighter(0, HERO_DEF, 160, 1, null);
     var p2 = makeFighter(1, { name: cfg.opponent.name, sprite: cfg.opponent.sprite }, 600, -1, cfg.ai);
     game.match = {
@@ -176,7 +194,7 @@
       fighters: [p1, p2], round: 1, wins: [0, 0], winsNeeded: WINS_NEEDED,
       roundTime: ROUND_TIME, lastTick: ROUND_TIME, phase: 'intro', phaseTime: 0,
       koLoser: -1, koWinner: -1, koByTime: false, history: [],
-      totalTime: 0, score: 0, opponentName: cfg.opponent.name, opponentTagline: cfg.opponent.tagline
+      totalTime: 0, score: 0, opponentName: cfg.opponent.name, opponentTagline: cfg.opponent.tagline, difficulty: game.difficulty, difficultyLabel: diff.label
     };
     game.projectiles = []; game.projSeq = 0; game.particles = []; game.hitstop = 0; game.shake = 0; game.flash = 0;
     el.title.hidden = true; el.help.hidden = true; el.pause.hidden = true; el.result.hidden = true;
@@ -683,6 +701,7 @@
     }
     if (game.helpOpen) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); closeHelp(); } return; }
     if (game.state === 'title') {
+      if (e.code === 'Digit1' || e.code === 'Digit2') { e.preventDefault(); setDifficulty(e.code === 'Digit1' ? 'normal' : 'hard'); return; }
       if (e.code === 'Enter') {
         if (e.target && e.target.closest && e.target.closest('button')) return;
         e.preventDefault(); startSingleRun();
@@ -882,7 +901,7 @@
     drawText(g, (tsec < 10 ? '0' : '') + tsec, 240, 16, 19, tc, { font: FONT_DISPLAY, shadow: 1, shadowColor: '#050a14' });
     drawText(g, 'ROUND ' + m.round, 240, 30, 6.5, urgent ? '#ffc29c' : '#99a9c7', { font: FONT_DISPLAY });
     // stage caption
-    drawText(g, m.label + '  ·  ' + m.place, 240, 47, 8, '#f7e6ba', { outline: '#0a0e1b', stroke: 2 });
+    drawText(g, m.label + '  ·  ' + m.place + '  ·  ' + (m.difficultyLabel || '普通'), 240, 47, 8, '#f7e6ba', { outline: '#0a0e1b', stroke: 2 });
 
     // combo callouts
     drawCombo(g, p1, 16, 67, '#ffe05e', false);
@@ -915,7 +934,7 @@
       rect(g, 'rgba(255,212,59,.15)', 0, yy + 2, W, 2); rect(g, 'rgba(255,212,59,.15)', 0, yy + hh - 4, W, 2);
       drawText(g, m.label + '  /  ' + m.place, 240, yy + 13, 9, '#ffbd6b', { font: FONT_UI });
       drawText(g, 'ROUND ' + m.round, 240, yy + 36, 34, '#fff2cb', { font: FONT_DISPLAY, outline: '#0a0e1b', stroke: 5, shadow: 2, shadowColor: '#a8422c' });
-      var sub = '对手：' + m.opponentName + '  ·  ' + m.opponentTagline + '  ·  三局两胜';
+      var sub = '对手：' + m.opponentName + '  ·  ' + m.opponentTagline + '  ·  ' + (m.difficultyLabel || '普通') + '难度  ·  三局两胜';
       drawText(g, sub, 240, yy + 54, 9, '#ffdba2', {});
     } else if (m.phase === 'ready') {
       var sc = 1 + Math.sin(clamp(p / READY_TIME, 0, 1) * Math.PI) * .08;
@@ -1480,7 +1499,7 @@
     getState: function () {
       var m = game.match;
       return {
-        state: game.state, mode: game.mode, stageIndex: game.stageIndex, time: game.time,
+        state: game.state, mode: game.mode, stageIndex: game.stageIndex, time: game.time, difficulty: game.difficulty, difficultyLabel: (DIFFICULTIES[game.difficulty] || DIFFICULTIES.normal).label,
         phase: m ? m.phase : null, phaseTime: m ? +m.phaseTime.toFixed(2) : 0, round: m ? m.round : 0,
         wins: m ? m.wins.slice() : [], roundTime: m ? +m.roundTime.toFixed(2) : 0,
         camera: +game.camera.toFixed(1),
@@ -1497,6 +1516,7 @@
       forceTime: function (value) { var m = game.match; if (m) m.roundTime = Math.max(0, value); },
       freezeAI: function (v) { game.aiFrozen = !!v; },
       pauseAtPose: function (pose) { game.pauseAtPose = pose || ''; }
+      ,setDifficulty: function (key) { setDifficulty(key, true); }
     }
   };
   if (window.console && console.debug) { /* debug hook ready: window.YolkStrike */ }
@@ -1510,6 +1530,9 @@
     document.addEventListener('pointerdown', function () { primeAudio(); }, { passive: true });
     el.btnSingle.addEventListener('click', function () { primeAudio(); audio.sfx('select'); startSingleRun(); });
     el.btnHowto.addEventListener('click', function () { audio.sfx('ui'); openHelp(); });
+    var diffBtns = document.querySelectorAll('.diff-btn');
+    for (var di = 0; di < diffBtns.length; di++) { (function (b) { b.addEventListener('click', function () { setDifficulty(b.getAttribute('data-difficulty')); }); })(diffBtns[di]); }
+    setDifficulty(game.difficulty, true);
     el.btnHelp.addEventListener('click', function () { openHelp(); }); el.btnHelpClose.addEventListener('click', function () { audio.sfx('back'); closeHelp(); });
     el.btnSound.addEventListener('click', function () { toggleSound(); });
     el.btnFull.addEventListener('click', function () { audio.sfx('ui'); toggleFullscreen(); });

@@ -45,6 +45,13 @@
           </h1>
           <p class="tagline">奶蛙一出手，<em>奶鼠抖三抖。</em></p>
           <p class="title-lede">只有一座晨光擂台，只有一位拦路对手。<br>三局两胜，用拳脚和光子球把奶鼠打回观众席！</p>
+          <div class="difficulty-row" id="difficultyRow">
+            <span class="difficulty-label">奶鼠难度</span>
+            <div class="difficulty-picker" role="group" aria-label="选择奶鼠难度">
+              <button class="diff-btn is-active" id="btnDiffNormal" type="button" data-difficulty="normal" aria-pressed="true"><span class="diff-chip">NORMAL</span><b>普通</b><small>弱一点</small></button>
+              <button class="diff-btn" id="btnDiffHard" type="button" data-difficulty="hard" aria-pressed="false"><span class="diff-chip">HARD</span><b>困难</b><small>现在的奶鼠</small></button>
+            </div>
+          </div>
           <div class="title-actions">
             <button class="btn btn-yellow" id="btnSingle" type="button">
               <span class="btn-ico">1P</span>
@@ -99,7 +106,7 @@
               </ul>
             </div>
           </div>
-          <div class="help-tips"><span>挥拳 / 踢腿 / 杀招 均使用专属音效</span><span>每回合 60 秒</span><span>三局两胜</span></div>
+          <div class="help-tips"><span>挥拳 / 踢腿 / 杀招 均使用专属音效</span><span>每回合 60 秒</span><span>奶鼠难度可选：普通更弱 · 困难为当前强度</span><span>三局两胜</span></div>
         </div>
       </section>
 
