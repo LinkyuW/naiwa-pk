@@ -19,6 +19,7 @@
     this.els = {};
     this.failed = {};
     this.lastPlayed = {};
+    this.victoryClips = [];
   }
 
   YolkMedia.prototype._init = function () {
@@ -57,10 +58,18 @@
     if (!this.enabled) return;
     this._init();
     var src = this.els[name]; if (!src) return;
+    var self = this;
     try {
       var node = src.cloneNode(true);
       node.volume = VOLS[name] == null ? 0.9 : VOLS[name];
       this.lastPlayed[name] = Date.now();
+      if (name === 'victory') {
+        this.victoryClips.push(node);
+        node.addEventListener('ended', function () {
+          var idx = self.victoryClips.indexOf(node);
+          if (idx >= 0) self.victoryClips.splice(idx, 1);
+        });
+      }
       var pr = node.play();
       if (pr && pr.catch) pr.catch(function () {});
     } catch (err) {}
@@ -70,12 +79,23 @@
     if (!this.enabled) return;
     this.bgmWanted = false;
     if (this.bgm) { try { this.bgm.pause(); } catch (err) {} }
+    this.stopVictory();
     this.play('victory');
+  };
+
+  YolkMedia.prototype.stopVictory = function () {
+    if (!this.victoryClips) this.victoryClips = [];
+    for (var i = 0; i < this.victoryClips.length; i++) {
+      var clip = this.victoryClips[i];
+      try { clip.pause(); clip.currentTime = 0; } catch (err) {}
+    }
+    this.victoryClips = [];
   };
 
   YolkMedia.prototype.setBgm = function (on) {
     this.bgmWanted = !!on;
     this._init();
+    if (on) this.stopVictory();
     if (on && this.enabled) this._playBgm();
     else if (this.bgm) { try { this.bgm.pause(); } catch (err) {} }
   };
@@ -84,12 +104,14 @@
     this.enabled = !!on;
     if (!this.ready) return;
     if (this.enabled) { if (this.bgmWanted) this._playBgm(); }
-    else if (this.bgm) { try { this.bgm.pause(); } catch (err) {} }
+    else { this.stopVictory(); if (this.bgm) { try { this.bgm.pause(); } catch (err) {} } }
   };
 
   YolkMedia.prototype.debugState = function () {
+    var vp = 0; for (var vi = 0; vi < this.victoryClips.length; vi++) { if (!this.victoryClips[vi].paused && !this.victoryClips[vi].ended) vp++; }
     return {
       enabled: this.enabled, bgmWanted: this.bgmWanted, failed: this.failed,
+      victoryPlaying: vp, victoryCount: this.victoryClips.length,
       bgm: this.bgm ? { paused: this.bgm.paused, loop: this.bgm.loop, time: +this.bgm.currentTime.toFixed(2), duration: isFinite(this.bgm.duration) ? +this.bgm.duration.toFixed(2) : null, readyState: this.bgm.readyState } : null,
       lastPlayed: this.lastPlayed
     };
