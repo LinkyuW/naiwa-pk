@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#080c17">
   <meta name="description" content="奶蛙出击 NAI WA BRAWL — 奶蛙 VS 奶鼠的单关卡像素风横版格斗游戏，三局两胜，支持键盘与触屏。">
   <title>奶蛙出击 · NAI WA BRAWL</title>
@@ -131,23 +131,31 @@
         </div>
       </section>
 
-      <div class="rotate-hint" aria-hidden="true">↻ 横过来，出拳更顺手</div>
       </div>
     </div>
 
     <div class="touch-deck" id="touchDeck" hidden aria-label="触屏操作">
-      <div class="touch-dpad" aria-label="方向">
-        <button class="tbtn tbtn-up" type="button" data-touch="Space" aria-label="跳跃">▲</button>
-        <button class="tbtn tbtn-left" type="button" data-touch="KeyA" aria-label="向左">◀</button>
-        <button class="tbtn tbtn-down" type="button" data-touch="KeyS" aria-label="格挡">▼</button>
-        <button class="tbtn tbtn-right" type="button" data-touch="KeyD" aria-label="向右">▶</button>
+      <div class="touch-top">
+        <button class="touch-top-btn touch-sound" id="touchSound" type="button" aria-label="音效切换">♪</button>
+        <button class="touch-top-btn touch-pause" type="button" data-touch-action="pause" aria-label="暂停">Ⅱ</button>
       </div>
-      <div class="touch-actions" aria-label="攻击">
-        <button class="tbtn tbtn-pause" type="button" data-touch-action="pause" aria-label="暂停">Ⅱ</button>
-        <button class="tbtn tbtn-special" type="button" data-touch="KeyL" aria-label="杀招"><small>杀招</small><b>L</b></button>
-        <button class="tbtn tbtn-kick" type="button" data-touch="KeyK" aria-label="踢腿"><small>腿</small><b>K</b></button>
-        <button class="tbtn tbtn-punch" type="button" data-touch="KeyJ" aria-label="挥拳"><small>拳</small><b>J</b></button>
+      <div class="joystick-zone" id="joystickZone" aria-label="虚拟摇杆：左右移动，向上跳，向下格挡">
+        <div class="joystick">
+          <span class="joy-arrow joy-up">▲</span><span class="joy-arrow joy-down">▼</span><span class="joy-arrow joy-left">◀</span><span class="joy-arrow joy-right">▶</span>
+          <div class="joystick-knob" id="joystickKnob"></div>
+        </div>
       </div>
+      <div class="touch-actions" aria-label="攻击与跳跃">
+        <button class="tbtn tbtn-jump" type="button" data-touch="Space" aria-label="跳跃"><b>跳</b><small>空格</small></button>
+        <button class="tbtn tbtn-special" type="button" data-touch="KeyL" aria-label="杀招"><b>杀</b><small>L</small></button>
+        <button class="tbtn tbtn-kick" type="button" data-touch="KeyK" aria-label="踢腿"><b>脚</b><small>K</small></button>
+        <button class="tbtn tbtn-punch" type="button" data-touch="KeyJ" aria-label="挥拳"><b>拳</b><small>J</small></button>
+      </div>
+    </div>
+    <div class="rotate-gate" id="rotateGate" aria-hidden="true">
+      <div class="rotate-phone"><span></span></div>
+      <strong>请横屏游玩</strong>
+      <p>把手机横过来，整个擂台会自动铺满屏幕</p>
     </div>
 
     <footer class="cabinet-foot">

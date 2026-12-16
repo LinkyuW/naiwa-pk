@@ -44,7 +44,7 @@
     canvas: id('game'), stageFrame: id('stageFrame'), stageInner: id('stageInner'),
     title: id('titleScreen'), help: id('helpScreen'), pause: id('pauseScreen'), result: id('resultScreen'),
     resultCard: id('resultCard'), resultEyebrow: id('resultEyebrow'), resultTitle: id('resultTitle'), resultSub: id('resultSub'), resultStats: id('resultStats'), resultActions: id('resultActions'), resultMascot: id('resultMascot'),
-    btnHelp: id('btnHelp'), btnHelpClose: id('btnHelpClose'), btnSound: id('btnSound'), btnFull: id('btnFull'),
+    btnHelp: id('btnHelp'), btnHelpClose: id('btnHelpClose'), btnSound: id('btnSound'), btnFull: id('btnFull'), touchSound: id('touchSound'),
     btnSingle: id('btnSingle'), btnHowto: id('btnHowto'), brandHome: id('brandHome'),
     btnResume: id('btnResume'), btnRestart: id('btnRestart'), btnQuit: id('btnQuit'),
     touchDeck: id('touchDeck'), toast: id('toast')
@@ -67,6 +67,7 @@
   window.game = game;
 
   var keys = Object.create(null);
+  var resetJoystick = function () {};
   var P1_CODES = { KeyA: 'left', KeyD: 'right', Space: 'up', KeyS: 'down', KeyJ: 'punch', KeyK: 'kick', KeyL: 'special' };
   var P2_CODES = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Digit1: 'punch', Digit2: 'kick', Digit3: 'special', Numpad1: 'punch', Numpad2: 'kick', Numpad3: 'special' };
   var GAME_CODES = Object.assign({}, P1_CODES, P2_CODES);
@@ -91,12 +92,13 @@
 
   function blankInput() { return { left: false, right: false, up: false, down: false, punch: false, kick: false, special: false }; }
   function copyInput(dst, src) { dst.left = src.left; dst.right = src.right; dst.up = src.up; dst.down = src.down; dst.punch = src.punch; dst.kick = src.kick; dst.special = src.special; }
-  function clearKeys() { for (var k in keys) { keys[k] = false; } document.querySelectorAll('.tbtn.is-held').forEach(function (b) { b.classList.remove('is-held'); }); }
+  function clearKeys() { for (var k in keys) { keys[k] = false; } document.querySelectorAll('.tbtn.is-held').forEach(function (b) { b.classList.remove('is-held'); }); resetJoystick(); }
 
   function primeAudio() { if (!audio.ctx) { audio.ensure(); audio.setEnabled(soundOn); } media.unlock(); }
   function updateSoundUi() {
     el.btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
     var label = el.btnSound.querySelector('.chip-label'); if (label) label.textContent = soundOn ? '音效 开' : '音效 关';
+    if (el.touchSound) { el.touchSound.textContent = soundOn ? '♪' : '×'; el.touchSound.setAttribute('aria-label', soundOn ? '音效开启，点击静音' : '音效关闭，点击开启'); }
   }
   function applySoundSetting() { audio.setEnabled(soundOn); media.setEnabled(soundOn); updateSoundUi(); }
   function toggleSound() {
@@ -164,7 +166,7 @@
   }
 
   function startStage(index) {
-    primeAudio();
+    primeAudio(); enterLandscapeOnMobile();
     index = 0; game.stageIndex = 0; game.mode = 'single';
     var cfg = STAGE;
     var p1 = makeFighter(0, HERO_DEF, 160, 1, null);
@@ -707,6 +709,67 @@
     }
     var pauseBtn = el.touchDeck.querySelector('[data-touch-action="pause"]');
     if (pauseBtn) pauseBtn.addEventListener('click', function (ev) { ev.preventDefault(); if (game.state === 'playing') pauseGame(); });
+    var touchSound = el.touchDeck.querySelector('#touchSound');
+    if (touchSound) touchSound.addEventListener('click', function (ev) { ev.preventDefault(); toggleSound(); });
+
+    // Left thumb: a translucent floating joystick. Tilt left/right to walk, up to jump, down to guard.
+    var joyZone = el.touchDeck.querySelector('.joystick-zone'), joyKnob = el.touchDeck.querySelector('.joystick-knob');
+    if (joyZone && joyKnob) {
+      var joyId = null, joyRect = null;
+      function joyReset() {
+        if (joyId !== null) { try { joyZone.releasePointerCapture(joyId); } catch (err) {} }
+        joyId = null; joyRect = null; joyZone.classList.remove('is-active');
+        joyKnob.style.setProperty('--jx', '0px'); joyKnob.style.setProperty('--jy', '0px');
+        keys.KeyA = false; keys.KeyD = false; keys.Space = false; keys.KeyS = false;
+      }
+      function joySet(ev) {
+        if (joyId === null || ev.pointerId !== joyId) return;
+        if (ev.cancelable) ev.preventDefault();
+        if (!joyRect) joyRect = joyZone.getBoundingClientRect();
+        var cx = joyRect.left + joyRect.width / 2, cy = joyRect.top + joyRect.height / 2;
+        var dx = ev.clientX - cx, dy = ev.clientY - cy, max = joyRect.width * .30, len = Math.sqrt(dx * dx + dy * dy);
+        if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+        joyKnob.style.setProperty('--jx', dx.toFixed(1) + 'px'); joyKnob.style.setProperty('--jy', dy.toFixed(1) + 'px');
+        var nx = dx / max, ny = dy / max, dead = .26;
+        keys.KeyA = nx < -dead; keys.KeyD = nx > dead; keys.Space = ny < -dead; keys.KeyS = ny > dead;
+      }
+      joyZone.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault(); primeAudio(); joyId = ev.pointerId; joyRect = joyZone.getBoundingClientRect();
+        joyZone.classList.add('is-active'); try { joyZone.setPointerCapture(ev.pointerId); } catch (err) {}
+        joySet(ev);
+      });
+      joyZone.addEventListener('pointermove', joySet);
+      joyZone.addEventListener('pointerup', function (ev) { if (ev.pointerId === joyId) joyReset(); });
+      joyZone.addEventListener('pointercancel', function (ev) { if (ev.pointerId === joyId) joyReset(); });
+      joyZone.addEventListener('lostpointercapture', function (ev) { if (ev.pointerId === joyId) joyReset(); });
+      joyZone.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+      resetJoystick = joyReset;
+    }
+  }
+
+  // On phones, tapping 开始战斗 also asks for fullscreen and a landscape orientation lock.
+  // Browsers that refuse (iOS Safari etc.) are caught silently; the CSS rotate gate then asks the player to turn the phone.
+  function isCoarseTouch() { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); }
+  function enterLandscapeOnMobile() {
+    if (!isCoarseTouch()) return;
+    var cab = id('cabinet');
+    function lockLandscape() {
+      try {
+        if (window.screen && screen.orientation && screen.orientation.lock) {
+          var pr = screen.orientation.lock('landscape');
+          if (pr && pr.catch) pr.catch(function () {});
+        }
+      } catch (err) {}
+    }
+    try {
+      if (!document.fullscreenElement) {
+        if (cab.requestFullscreen) {
+          var r = cab.requestFullscreen();
+          if (r && r.then) r.then(lockLandscape, lockLandscape); else lockLandscape();
+        } else if (cab.webkitRequestFullscreen) { cab.webkitRequestFullscreen(); lockLandscape(); }
+        else lockLandscape();
+      } else lockLandscape();
+    } catch (err) { lockLandscape(); }
   }
 
   var lastFrame = 0, accumulator = 0;
