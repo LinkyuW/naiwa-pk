@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080c17">
+  <meta name="description" content="奶蛙出击 NAI WA BRAWL — 奶蛙 VS 奶鼠的单关卡像素风横版格斗游戏，三局两胜，支持键盘与触屏。">
+  <title>奶蛙出击 · NAI WA BRAWL</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="title" data-mode="single">
+  <div class="page-glow" aria-hidden="true"></div>
+  <div class="page-grid" aria-hidden="true"></div>
+
+  <main class="cabinet" id="cabinet">
+    <header class="cabinet-bar">
+      <button class="brand" id="brandHome" type="button" aria-label="返回标题画面">
+        <img class="brand-avatar" src="assets/hero-portrait.png" width="32" height="32" alt="">
+        <span class="brand-copy"><strong>NAI WA BRAWL</strong><small>奶蛙出击</small></span>
+      </button>
+      <div class="bar-tags" aria-hidden="true">
+        <span class="pixel-badge">ONE STAGE · BO3</span>
+        <span class="bar-slash">/</span>
+        <span>奶蛙 VS 奶鼠</span>
+      </div>
+      <nav class="bar-actions" aria-label="游戏设置">
+        <button class="chip-btn" id="btnHelp" type="button"><span class="chip-mark">?</span><span class="chip-label">操作说明</span></button>
+        <button class="chip-btn" id="btnSound" type="button" aria-pressed="true"><span class="chip-mark">♪</span><span class="chip-label">音效 开</span></button>
+        <button class="chip-btn" id="btnFull" type="button"><span class="chip-mark">▣</span><span class="chip-label">全屏</span></button>
+      </nav>
+    </header>
+
+    <div class="stage-frame" id="stageFrame">
+      <div class="stage-inner" id="stageInner">
+      <canvas id="game" width="480" height="270" role="img" aria-label="奶蛙出击像素格斗游戏画面。使用键盘 A D 移动，空格 跳跃，S 格挡，J 拳，K 腿，L 杀招。">你的浏览器不支持 Canvas，请换用较新的 Chrome、Edge 或 Firefox。</canvas>
+      <div class="crt" aria-hidden="true"></div>
+
+      <section class="screen title-screen" id="titleScreen" aria-labelledby="gameTitle">
+        <div class="title-copy">
+          <div class="eyebrow"><span class="blink-dot"></span>ONE STAGE&nbsp;·&nbsp;BEST OF THREE</div>
+          <h1 class="game-logo" id="gameTitle" aria-label="奶蛙出击 NAI WA BRAWL">
+            <span class="logo-row"><span class="logo-cn">奶蛙</span><span class="logo-cn logo-cn-alt">出击</span></span>
+            <span class="logo-en">N A I &nbsp; W A &nbsp; B R A W L</span>
+          </h1>
+          <p class="tagline">奶蛙一出手，<em>奶鼠抖三抖。</em></p>
+          <p class="title-lede">只有一座晨光擂台，只有一位拦路对手。<br>三局两胜，用拳脚和光子球把奶鼠打回观众席！</p>
+          <div class="title-actions">
+            <button class="btn btn-yellow" id="btnSingle" type="button">
+              <span class="btn-ico">1P</span>
+              <span class="btn-copy"><b>开始战斗</b><small>ENTER</small></span>
+            </button>
+            <button class="btn btn-dark" id="btnHowto" type="button">
+              <span class="btn-ico">?</span>
+              <span class="btn-copy"><b>操作说明</b><small>HOW TO PLAY</small></span>
+            </button>
+          </div>
+          <ul class="title-feats" aria-label="游戏特点">
+            <li>单关挑战</li>
+            <li>三局两胜</li>
+            <li>原作动作帧</li>
+          </ul>
+        </div>
+        <div class="hero-chip" aria-hidden="true">
+          <span class="hero-chip-index">01 / 主角</span>
+          <strong>奶蛙</strong>
+          <span class="hero-chip-spec">NAI WA · 12 POSES</span>
+        </div>
+        <div class="versus-chip" aria-hidden="true"><b>奶蛙</b><span>VS</span><b>奶鼠</b></div>
+        <div class="title-hint" aria-hidden="true"><kbd>ENTER</kbd> 开始战斗</div>
+      </section>
+
+      <section class="screen dark-screen" id="helpScreen" aria-labelledby="helpTitle" hidden>
+        <div class="modal-card help-card">
+          <button class="modal-close" id="btnHelpClose" type="button" aria-label="关闭操作说明">×</button>
+          <div class="eyebrow">HOW TO FIGHT</div>
+          <h2 class="modal-title" id="helpTitle">操作 &amp; 规则</h2>
+          <div class="help-cols">
+            <div class="help-col">
+              <div class="help-col-head"><span class="player-tag">P1</span><b>奶蛙</b><small>你的角色</small></div>
+              <ul class="key-list">
+                <li><span class="keys"><kbd>A</kbd><kbd>D</kbd></span><span>左右移动</span></li>
+                <li><span class="keys"><kbd>空格</kbd></span><span>跳跃 · 空中也能出招</span></li>
+                <li><span class="keys"><kbd>S</kbd></span><span>格挡 · 挡下 80% 伤害</span></li>
+                <li><span class="keys"><kbd>J</kbd></span><span>挥拳 · 连按打出三连拳</span></li>
+                <li><span class="keys"><kbd>K</kbd></span><span>踢腿 · 击退更远</span></li>
+                <li><span class="keys"><kbd>L</kbd></span><span>杀招 · 能量满时放出光子球</span></li>
+              </ul>
+            </div>
+            <div class="help-col help-col-p2">
+              <div class="help-col-head"><span class="player-tag player-tag-p2">VS</span><b>奶鼠</b><small>电脑对手</small></div>
+              <ul class="key-list">
+                <li><span class="keys foe-icon">灵动</span><span>会跳跃、贴身连拳和踢腿</span></li>
+                <li><span class="keys foe-icon">格挡</span><span>有时会举拳挡下你的进攻</span></li>
+                <li><span class="keys foe-icon">杀招</span><span>能量满后蓄力发射绿色光子球</span></li>
+                <li><span class="keys foe-icon">规则</span><span>只能站在地面放杀招</span></li>
+                <li><span class="keys foe-icon">能量</span><span>出招命中会积攒，被打也会涨</span></li>
+                <li><span class="keys foe-icon">胜负</span><span>一关三局，先拿两局者获胜</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="help-tips"><span>挥拳 / 踢腿 / 杀招 均使用专属音效</span><span>每回合 60 秒</span><span>三局两胜</span></div>
+        </div>
+      </section>
+
+      <section class="screen dark-screen" id="pauseScreen" aria-labelledby="pauseTitle" hidden>
+        <div class="modal-card modal-card-narrow">
+          <div class="eyebrow">TAKE A BREATH</div>
+          <h2 class="modal-title" id="pauseTitle">战斗暂停</h2>
+          <p class="modal-sub">揉揉拳头，喘口气再来。</p>
+          <div class="modal-actions modal-actions-stack">
+            <button class="btn btn-yellow btn-wide" id="btnResume" type="button"><span class="btn-copy"><b>继续战斗</b><small>ESC / P</small></span><span class="btn-ico">▶</span></button>
+            <button class="btn btn-dark btn-wide" id="btnRestart" type="button"><span class="btn-copy"><b>重开本局</b><small>RESTART MATCH</small></span></button>
+            <button class="btn btn-dark btn-wide" id="btnQuit" type="button"><span class="btn-copy"><b>返回标题</b><small>BACK TO TITLE</small></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen dark-screen" id="resultScreen" aria-labelledby="resultTitle" hidden>
+        <div class="modal-card result-card" id="resultCard">
+          <div class="eyebrow" id="resultEyebrow">RESULT</div>
+          <div class="result-main">
+            <div class="result-mascot" id="resultMascot" aria-hidden="true"><img src="assets/hero-portrait.png" alt="" width="96" height="96"></div>
+            <div>
+              <h2 class="modal-title" id="resultTitle">获胜！</h2>
+              <p class="modal-sub" id="resultSub"></p>
+            </div>
+          </div>
+          <div class="result-stats" id="resultStats"></div>
+          <div class="modal-actions" id="resultActions"></div>
+        </div>
+      </section>
+
+      <div class="rotate-hint" aria-hidden="true">↻ 横过来，出拳更顺手</div>
+      </div>
+    </div>
+
+    <div class="touch-deck" id="touchDeck" hidden aria-label="触屏操作">
+      <div class="touch-dpad" aria-label="方向">
+        <button class="tbtn tbtn-up" type="button" data-touch="Space" aria-label="跳跃">▲</button>
+        <button class="tbtn tbtn-left" type="button" data-touch="KeyA" aria-label="向左">◀</button>
+        <button class="tbtn tbtn-down" type="button" data-touch="KeyS" aria-label="格挡">▼</button>
+        <button class="tbtn tbtn-right" type="button" data-touch="KeyD" aria-label="向右">▶</button>
+      </div>
+      <div class="touch-actions" aria-label="攻击">
+        <button class="tbtn tbtn-pause" type="button" data-touch-action="pause" aria-label="暂停">Ⅱ</button>
+        <button class="tbtn tbtn-special" type="button" data-touch="KeyL" aria-label="杀招"><small>杀招</small><b>L</b></button>
+        <button class="tbtn tbtn-kick" type="button" data-touch="KeyK" aria-label="踢腿"><small>腿</small><b>K</b></button>
+        <button class="tbtn tbtn-punch" type="button" data-touch="KeyJ" aria-label="挥拳"><small>拳</small><b>J</b></button>
+      </div>
+    </div>
+
+    <footer class="cabinet-foot">
+      <div class="controls-hint" id="controlsHint" aria-label="按键提示">
+        <div class="hint-set hint-p1">
+          <span class="hint-player p1-dot">P1</span>
+          <span class="hint"><span class="keys"><kbd>A</kbd><kbd>D</kbd></span>移动</span>
+          <span class="hint"><kbd>空格</kbd>跳跃</span>
+          <span class="hint"><kbd>S</kbd>格挡</span>
+          <span class="hint"><kbd>J</kbd>拳</span>
+          <span class="hint"><kbd>K</kbd>腿</span>
+          <span class="hint hint-special"><kbd>L</kbd>杀招</span>
+        </div>
+      </div>
+      <div class="foot-note"><kbd>ESC</kbd><span>暂停</span><i></i><span>三局两胜</span></div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/stages.js"></script>
+  <script src="js/media-audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
