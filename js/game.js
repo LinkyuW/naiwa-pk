@@ -73,6 +73,7 @@
   window.game = game;
 
   var keys = Object.create(null);
+  var touchQueue = Object.create(null);
   var resetJoystick = function () {};
   var P1_CODES = { KeyA: 'left', KeyD: 'right', Space: 'up', KeyS: 'down', KeyJ: 'punch', KeyK: 'kick', KeyL: 'special' };
   var P2_CODES = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Digit1: 'punch', Digit2: 'kick', Digit3: 'special', Numpad1: 'punch', Numpad2: 'kick', Numpad3: 'special' };
@@ -98,7 +99,7 @@
 
   function blankInput() { return { left: false, right: false, up: false, down: false, punch: false, kick: false, special: false }; }
   function copyInput(dst, src) { dst.left = src.left; dst.right = src.right; dst.up = src.up; dst.down = src.down; dst.punch = src.punch; dst.kick = src.kick; dst.special = src.special; }
-  function clearKeys() { for (var k in keys) { keys[k] = false; } document.querySelectorAll('.tbtn.is-held').forEach(function (b) { b.classList.remove('is-held'); }); resetJoystick(); }
+  function clearKeys() { for (var k in keys) { keys[k] = false; } for (var tq in touchQueue) { touchQueue[tq] = false; } document.querySelectorAll('.tbtn.is-held').forEach(function (b) { b.classList.remove('is-held'); }); resetJoystick(); }
 
   function primeAudio() { if (!audio.ctx) { audio.ensure(); audio.setEnabled(soundOn); } media.unlock(); }
   function updateSoundUi() {
@@ -279,6 +280,8 @@
   function humanInput(side) {
     var map = side === 0 ? P1_CODES : P2_CODES, out = blankInput();
     for (var code in map) { if (keys[code]) out[map[code]] = true; }
+    // Touch taps release before the next frame can be missed; this one-shot latch survives until the next input read.
+    if (side === 0) { for (var action in touchQueue) { if (touchQueue[action]) { out[action] = true; touchQueue[action] = false; } } }
     return out;
   }
 
@@ -383,6 +386,7 @@
 
   function startAction(f, type) {
     if (f.action || f.hitstun > 0 || f.ko) return false;
+    f.punchBuf = 0;
     if (type === 'special') {
       if (f.energy < SPECIAL.cost || !f.onGround) return false;
       f.energy -= SPECIAL.cost;
@@ -403,6 +407,7 @@
 
   function chainPunch(f) {
     var a = f.action; if (!a || a.type !== 'punch' || a.step >= 2) return;
+    f.punchBuf = 0;
     a.step++; a.time = 0; a.hasHit = false; a.spawned = false; a.id = ++f.actionSeq;
     var s = PUNCH_STEPS[a.step];
     f.vx = f.onGround ? f.facing * s.lunge : f.vx + f.facing * s.lunge * .22;
@@ -415,11 +420,18 @@
     if (a.type === 'punch') {
       if (inp.punch && !f.prev.punch && a.step < 2) {
         var cur = PUNCH_STEPS[a.step];
-        var open = cur.startup + cur.active - .03, close = cur.startup + cur.active + cur.recovery - .022;
-        if (a.time >= open && a.time < close) { chainPunch(f); return; }
+        var open = cur.startup + cur.active - .03;
+        if (a.time >= open) { chainPunch(f); return; }
+        // Pressed a little early: buffer it until the combo window opens.
+        f.punchBuf = Math.max(f.punchBuf || 0, .20);
+      }
+      if ((f.punchBuf || 0) > 0) {
+        f.punchBuf -= dt;
+        var buffered = PUNCH_STEPS[a.step];
+        if (a.step < 2 && a.time >= buffered.startup + buffered.active - .03) { chainPunch(f); return; }
       }
       var s = PUNCH_STEPS[a.step];
-      if (a.time >= s.startup + s.active + s.recovery) { f.action = null; }
+      if (a.time >= s.startup + s.active + s.recovery) { f.action = null; f.punchBuf = 0; }
     } else if (a.type === 'kick') {
       if (a.time >= KICK.startup + KICK.active + KICK.recovery) { f.action = null; }
     } else {
@@ -719,7 +731,12 @@
     for (var i = 0; i < touchBtns.length; i++) {
       (function (btn) {
         var code = btn.getAttribute('data-touch');
-        function down(ev) { ev.preventDefault(); primeAudio(); keys[code] = true; btn.classList.add('is-held'); try { btn.setPointerCapture(ev.pointerId); } catch (err) {} }
+        function down(ev) {
+          ev.preventDefault(); primeAudio(); keys[code] = true; btn.classList.add('is-held');
+          var action = P1_CODES[code];
+          if (action === 'punch' || action === 'kick' || action === 'special' || action === 'up') touchQueue[action] = true;
+          try { btn.setPointerCapture(ev.pointerId); } catch (err) {}
+        }
         function up(ev) { ev.preventDefault(); keys[code] = false; btn.classList.remove('is-held'); }
         btn.addEventListener('pointerdown', down);
         btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('lostpointercapture', up);
