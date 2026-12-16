@@ -1,6 +1,6 @@
 # 奶蛙快打 · NAI WA RUSH
 
-奶蛙 VS 奶鼠的单关卡像素风 2D 横版格斗小游戏。纯 HTML / CSS / JavaScript，无依赖、无构建步骤。
+奶蛙 VS 奶鼠的单关卡像素风 2D 横版格斗小游戏。
 
 **在线试玩：<https://linkyuw.github.io/naiwa-pk/>**
 
@@ -37,25 +37,6 @@
 - 奶鼠由电脑控制，会靠近、跳起出招、贴身连拳、格挡与放光子球。
 - 结算界面按 `Enter` 或点按钮可再打一场；`Esc` 或「返回标题」回标题。
 
-## 音效
-
-| 触发 | 文件 |
-| --- | --- |
-| 双方挥拳 | `assets/audio/punch.mp3`（原 `D:\download\gagadilashui.mp3`） |
-| 双方踢腿 | `assets/audio/kick.mp3`（原 `D:\download\gajiaosai.mp3`） |
-| 双方杀招 | `assets/audio/special.mp3`（原 `D:\download\hola_ganbadie.mp3`） |
-| 奶蛙胜利 | `assets/audio/victory.mp3`（原 `D:\download\nailong_laugh.mp3`） |
-| 循环背景音乐 | `assets/audio/bgm.mp3`（由 `D:\download\bgm.mp3` 复制） |
-
-背景音乐循环播放；结算时暂停让胜利笑声响起，点「再打一场」会继续播放。受浏览器自动播放策略限制，第一次点击或按键后才会发声。静音按钮会暂停背景音乐和所有音效。
-
-## 角色与动作帧
-
-- 主角是 **奶蛙**，对手是 **奶鼠**。外形与全部动作均从提供的 12 张动作参考表逐帧提取并像素化。
-- 每名角色 24 张 156×104 的动作帧，脚底锚点 `(60, 96)`：`idle`、挥拳 `punch_wind / punch_hit / punch_hold / punch_retract`、踢腿 `kick_wind / kick_hit / kick_hold / kick_retract`、`walk1–4`、跳跃 `jump_up / jump_apex / jump_fall / land`、`guard / guard2`、`crouch`、蓄力与杀招 `charge_wind / charge / cast`、受击 `hurt`；奶鼠另有 `punch_hit_alt` 重拳帧。
-- 游戏按状态切换对应帧（`fighterPose()`），左右朝向用镜像翻转；受击闪白、KO 旋转和格挡光弧是额外程序效果。
-- 像素化时按各参考表分别归一化角色身高（奶蛙站高约 84px、奶鼠约 64px），再缩小并限定色板（奶蛙 32 色、奶鼠 28 色），清理白底、灰影和杂点。
-
 ## 文件结构
 
 ```text
@@ -73,8 +54,3 @@ assets/favicon.png          页面图标
 preview.png                 四格游戏预览
 README.md                   本说明
 ```
-
-## 备注
-
-- 无服务器、无存档、无联网依赖。静音偏好保存在浏览器本地。
-- 角色动作来自提供的参考图；声音素材版权归原制作者，公开发布或商用前请确认音频授权，或自行替换 `assets/audio/` 内同名文件。
