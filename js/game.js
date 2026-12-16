@@ -916,12 +916,19 @@
     if (f.comboHits < 2 || f.comboTimer <= 0) return;
     var pulse = 1 + Math.max(0, Math.min(.22, (f.comboTimer - .96) * 2));
     var n = String(f.comboHits), size = Math.round((20 + Math.min(8, f.comboHits * 1.1)) * pulse);
-    g.save(); g.translate(Math.round(x), Math.round(y)); if (alignRight) g.scale(-1, 1);
-    g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.font = '900 ' + size + 'px ' + FONT_DISPLAY; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#090d19'; g.strokeText(n, 0, 0); g.fillStyle = col; g.fillText(n, 0, 0);
-    var nx = g.measureText(n).width + 4;
-    g.font = '900 11px ' + FONT_DISPLAY; g.lineWidth = 3; g.strokeText('HIT!', nx, 3); g.fillStyle = '#fff2c7'; g.fillText('HIT!', nx, 3);
-    g.font = '800 8px ' + FONT_UI; g.lineWidth = 2; g.strokeText('连击', nx + 31, 4); g.fillStyle = '#ffd36d'; g.fillText('连击', nx + 31, 4);
+    g.save();
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    // Measure each piece separately. For P2 the whole callout is right-aligned, but the glyphs are never mirrored.
+    g.font = '900 ' + size + 'px ' + FONT_DISPLAY; var numW = g.measureText(n).width;
+    g.font = '900 11px ' + FONT_DISPLAY; var hitW = g.measureText('HIT!').width;
+    g.font = '800 8px ' + FONT_UI; var cnW = g.measureText('连击').width;
+    var startX = alignRight ? -(numW + 4 + hitW + 4 + cnW) : 0;
+    g.translate(Math.round(x) + startX, Math.round(y));
+    g.font = '900 ' + size + 'px ' + FONT_DISPLAY; g.lineWidth = 4; g.strokeStyle = '#090d19'; g.strokeText(n, 0, 0); g.fillStyle = col; g.fillText(n, 0, 0);
+    var hx = numW + 4;
+    g.font = '900 11px ' + FONT_DISPLAY; g.lineWidth = 3; g.strokeText('HIT!', hx, 3); g.fillStyle = '#fff2c7'; g.fillText('HIT!', hx, 3);
+    var cx = hx + hitW + 4;
+    g.font = '800 8px ' + FONT_UI; g.lineWidth = 2; g.strokeText('连击', cx, 4); g.fillStyle = '#ffd36d'; g.fillText('连击', cx, 4);
     g.restore();
   }
 
