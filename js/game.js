@@ -241,7 +241,7 @@
   function resumeGame() {
     if (game.state !== 'paused') return;
     game.state = 'playing'; el.pause.hidden = true; el.help.hidden = true; clearKeys();
-    updateModeUi(); audio.sfx('resume'); blurActive(); lastFrame = performance.now(); accumulator = 0;
+    updateModeUi(); audio.sfx('resume'); media.ensureBgm(true); blurActive(); lastFrame = performance.now(); accumulator = 0;
   }
 
   function openHelp() {
@@ -1491,6 +1491,7 @@
     window.requestAnimationFrame(frame);
     var raw = (now - lastFrame) / 1000; if (!isFinite(raw) || raw < 0) raw = 0; lastFrame = now;
     var dt = Math.min(raw, .08); game.time += dt;
+    if (game.state === 'playing' && !document.hidden) media.ensureBgm();
     if (game.state === 'playing') {
       accumulator += dt; var steps = 0;
       while (accumulator >= STEP && steps < 6) {
@@ -1539,7 +1540,8 @@
       skipIntro: function () { var m = game.match; if (m && (m.phase === 'intro' || m.phase === 'ready')) { m.phase = 'fight'; m.phaseTime = 0; } },
       forceTime: function (value) { var m = game.match; if (m) m.roundTime = Math.max(0, value); },
       freezeAI: function (v) { game.aiFrozen = !!v; },
-      pauseAtPose: function (pose) { game.pauseAtPose = pose || ''; }
+      pauseAtPose: function (pose) { game.pauseAtPose = pose || ''; },
+      mediaObject: function () { return media; }
       ,setDifficulty: function (key) { setDifficulty(key, true); }
     }
   };
@@ -1550,7 +1552,9 @@
     if (el.btnSound) el.btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
     window.addEventListener('keydown', onKeyDown); window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', function () { clearKeys(); if (game.state === 'playing' && !game.helpOpen) pauseGame(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { clearKeys(); if (game.state === 'playing' && !game.helpOpen) pauseGame(); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { clearKeys(); if (game.state === 'playing' && !game.helpOpen) pauseGame(); } else { media.ensureBgm(true); } });
+    window.addEventListener('focus', function () { media.ensureBgm(true); });
+    window.addEventListener('pageshow', function () { media.ensureBgm(true); });
     document.addEventListener('pointerdown', function () { primeAudio(); }, { passive: true });
     el.btnSingle.addEventListener('click', function () { primeAudio(); audio.sfx('select'); startSingleRun(); });
     el.btnHowto.addEventListener('click', function () { audio.sfx('ui'); openHelp(); });

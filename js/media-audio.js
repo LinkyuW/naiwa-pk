@@ -36,6 +36,11 @@
     try {
       var b = new Audio(FILES.bgm); b.preload = 'auto'; b.loop = true; b.volume = this.bgmVolume;
       b.addEventListener('error', function () { self.failed.bgm = true; });
+      b.addEventListener('ended', function () {
+        if (!self.enabled || !self.bgmWanted) return;
+        try { b.currentTime = 0; } catch (err) {}
+        self._playBgm();
+      });
       this.bgm = b;
     } catch (err) { this.failed.bgm = true; }
   };
@@ -51,7 +56,17 @@
 
   YolkMedia.prototype.unlock = function () {
     this._init();
-    if (this.enabled && this.bgmWanted) this._playBgm();
+    if (this.enabled && this.bgmWanted) this.ensureBgm(true);
+  };
+
+  // Recover the loop if the system/WebView paused it (backgrounding, audio focus loss, missed loop, etc.).
+  YolkMedia.prototype.ensureBgm = function (force) {
+    if (!this.enabled || !this.bgmWanted || !this.ready || !this.bgm) return;
+    if (!this.bgm.paused && !this.bgm.ended) return;
+    var now = Date.now();
+    if (!force && now - (this._bgmRetryAt || 0) < 500) return;
+    this._bgmRetryAt = now;
+    this._playBgm();
   };
 
   YolkMedia.prototype.play = function (name) {
