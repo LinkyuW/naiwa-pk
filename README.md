@@ -1,10 +1,9 @@
-# 奶蛙出击 · NAI WA BRAWL
+# 奶蛙快打 · NAI WA RUSH
 
 奶蛙 VS 奶鼠的单关卡像素风 2D 横版格斗小游戏。纯 HTML / CSS / JavaScript，无依赖、无构建步骤。
 
 **在线试玩：<https://linkyuw.github.io/naiwa-pk/>**
 
-![游戏预览](preview.png)
 
 ## 开玩
 

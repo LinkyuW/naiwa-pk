@@ -1,5 +1,5 @@
 /* ============================================================
-   NAI WA BRAWL · 奶蛙出击 — game core & pixel renderer
+   NAI WA RUSH · 奶蛙快打 — game core & pixel renderer
    One stage, best of three: 奶蛙 VS 奶鼠. Canvas: 480 x 270.
    ============================================================ */
 (function () {
