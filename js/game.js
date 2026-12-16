@@ -14,7 +14,7 @@
   var BACKGROUNDS = YolkStages.build();
 
   // ONE stage, best-of-three rounds. Everything in the game uses this single arena card.
-  var AI_NORMAL = { think: .27, blockChance: .20, kickRate: .28, jumpRate: .07, specialUse: .35, comboRate: .30, retreat: .08, aggression: .50 };
+  var AI_NORMAL = { think: .38, blockChance: .10, kickRate: .19, jumpRate: .03, specialUse: .18, comboRate: .12, retreat: .07, aggression: .32 };
   var AI_HARD = { think: .17, blockChance: .40, kickRate: .40, jumpRate: .16, specialUse: .68, comboRate: .66, retreat: .10, aggression: .74 };
   var DIFFICULTIES = {
     normal: { label: '普通', tag: 'NORMAL', ai: AI_NORMAL },
